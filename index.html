@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17253a">
+  <title>Steppe Sky Clock</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, sans-serif;
+      background: #17253a;
+      color: #fff8e9;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      --sky-top: #17253a;
+      --sky-bottom: #536276;
+      --sun: #ffe8a3;
+      --glow: #ffda7a;
+      --land: #283b35;
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: linear-gradient(var(--sky-top), var(--sky-bottom));
+      transition: background 1.5s ease;
+    }
+
+    body[data-phase="dawn"] {
+      --sky-top: #544d70;
+      --sky-bottom: #efad83;
+      --sun: #fff0bd;
+      --glow: #ffba73;
+      --land: #51463e;
+    }
+
+    body[data-phase="daytime"] {
+      --sky-top: #4a9cc2;
+      --sky-bottom: #b7d8ce;
+      --sun: #fff5c3;
+      --glow: #fff0a0;
+      --land: #536b43;
+    }
+
+    body[data-phase="golden hour"] {
+      --sky-top: #72577c;
+      --sky-bottom: #f0a36f;
+      --sun: #fff0b0;
+      --glow: #ffad63;
+      --land: #55443a;
+    }
+
+    body[data-phase="evening"] {
+      --sky-top: #303e61;
+      --sky-bottom: #bd796f;
+      --sun: #ffd9a1;
+      --glow: #ff9a70;
+      --land: #373b3b;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      width: min(90vw, 560px);
+      padding: 3rem 1rem;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 .75rem;
+      color: #ffffffbd;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.5rem, 10vw, 5rem);
+      font-weight: 500;
+      letter-spacing: -.06em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #date {
+      margin: .5rem 0 1.5rem;
+      color: #ffffffc9;
+      font-size: .95rem;
+    }
+
+    .phase {
+      display: inline-block;
+      padding: .5rem 1rem;
+      border: 1px solid #ffffff50;
+      border-radius: 999px;
+      background: #ffffff12;
+      font-size: .85rem;
+      letter-spacing: .08em;
+      text-transform: capitalize;
+    }
+
+    .sun {
+      position: absolute;
+      top: 24%;
+      left: 50%;
+      width: 110px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--sun);
+      box-shadow: 0 0 35px 12px var(--glow), 0 0 110px 48px color-mix(in srgb, var(--glow) 45%, transparent);
+      transform: translate(-50%, -50%);
+      transition: background 1.5s ease, box-shadow 1.5s ease;
+    }
+
+    .horizon {
+      position: absolute;
+      right: -10%;
+      bottom: -7rem;
+      left: -10%;
+      height: 15rem;
+      border-radius: 50% 50% 0 0 / 24% 24% 0 0;
+      background: var(--land);
+      transition: background 1.5s ease;
+    }
+
+    @media (max-height: 500px) {
+      .sun { top: 18%; width: 75px; }
+      .horizon { bottom: -10rem; }
+      main { padding: 1rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sun" aria-hidden="true"></div>
+  <div class="horizon" aria-hidden="true"></div>
+
+  <main>
+    <p class="eyebrow">Steppe Sky Clock</p>
+    <h1 id="time" aria-live="off">--:--:--</h1>
+    <p id="date"></p>
+    <span class="phase" id="phase" aria-live="polite">—</span>
+  </main>
+
+  <script>
+    const time = document.querySelector("#time");
+    const date = document.querySelector("#date");
+    const phaseLabel = document.querySelector("#phase");
+
+    function getPhase(hour) {
+      if (hour < 5 || hour >= 21) return "night";
+      if (hour < 7) return "dawn";
+      if (hour < 16) return "daytime";
+      if (hour < 18) return "golden hour";
+      return "evening";
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const phase = getPhase(now.getHours());
+
+      time.textContent = now.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+      date.textContent = now.toLocaleDateString([], {
+        weekday: "long",
+        month: "long",
+        day: "numeric"
+      });
+      phaseLabel.textContent = phase;
+      document.body.dataset.phase = phase;
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
